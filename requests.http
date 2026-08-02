@@ -1,0 +1,136 @@
+### קובץ בדיקות לכל נקודות הקצה
+### VS Code: התקן את התוסף "REST Client" ולחץ Send Request מעל כל בקשה.
+
+@host = http://localhost:8080
+
+### ---------- דף בית: רשימת נקודות הקצה ----------
+GET {{host}}/
+
+### ---------- USERS ----------
+
+### רשימת כל המשתמשים
+GET {{host}}/getAllUsers
+
+### משתמש לפי קוד
+GET {{host}}/getUserById/5
+
+### רישום משתמש חדש
+POST {{host}}/addUser
+Content-Type: application/json
+
+{
+  "email": "new.user@gmail.com",
+  "password": "123456",
+  "phone": "050-1234567",
+  "role": 3
+}
+
+### התחברות (הסיסמה של כל משתמשי הדמו: 123456)
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "email": "avi.cohen@gmail.com",
+  "password": "123456"
+}
+
+### התחברות של עובד חברה
+POST {{host}}/login
+Content-Type: application/json
+
+{
+  "email": "yossi.emp@egged.co.il",
+  "password": "123456"
+}
+
+### עדכון פרטים אישיים
+PUT {{host}}/updateUser/5
+Content-Type: application/json
+
+{
+  "phone": "050-7654321",
+  "email": "avi.cohen@gmail.com"
+}
+
+### ---------- COMPLAINTS ----------
+
+### תלונות פתוחות - ברירת מחדל: השבוע האחרון
+GET {{host}}/getAllComplaints
+
+### תלונות פתוחות בטווח תאריכים
+GET {{host}}/getAllComplaints?from=2026-01-01&to=2026-12-31
+
+### כל התלונות של משתמש
+GET {{host}}/getComplaintsByUserId/5
+
+### רק התלונות של המשתמש שהטיפול בהן הושלם
+GET {{host}}/getComplaintsByUserId/5?completed=true
+
+### התלונות המשויכות לעובד
+GET {{host}}/getComplaintsByEmpId/2
+
+### תלונה לפי קוד
+GET {{host}}/getComplaintById/1
+
+### הכנסת תלונה חדשה
+POST {{host}}/addComplaint
+Content-Type: application/json
+
+{
+  "busId": 1,
+  "stopNumber": 21001,
+  "date": "2026-07-29",
+  "time": "08:15",
+  "desc": "הנהג לא עצר בתחנה למרות שסימנתי לו.",
+  "userId": 5
+}
+
+### שיוך תלונה לעובד (בלי לסגור אותה)
+PUT {{host}}/updateComplaint/1
+Content-Type: application/json
+
+{
+  "empId": 2
+}
+
+### כתיבת תגובה + סגירת התלונה  ->  נשלח מייל אוטומטי למתלונן
+PUT {{host}}/updateComplaint/1
+Content-Type: application/json
+
+{
+  "empId": 2,
+  "empDesc": "התלונה נבדקה מול הנהג והוא תודרך מחדש. מתנצלים על אי הנוחות."
+}
+
+### ---------- מנהל: נקודות קצה עם לוגיקה ----------
+
+### 5 הקווים עם מספר התלונות הרב ביותר
+GET {{host}}/get5WorstBuses
+
+### קווים שאין עליהם תלונות כלל
+GET {{host}}/getBestBuses
+
+### עובדים ממוינים לפי מספר התלונות שטופלו
+GET {{host}}/getAllEmps
+
+### ---------- מיילים ----------
+
+### מייל טקסט
+POST {{host}}/sendEmail
+Content-Type: application/json
+
+{
+  "to": "someone@gmail.com",
+  "subject": "עדכון ממערכת התלונות",
+  "text": "שלום, התלונה שלך נמצאת בטיפול."
+}
+
+### מייל HTML
+POST {{host}}/sendHTMLEmail
+Content-Type: application/json
+
+{
+  "to": "someone@gmail.com",
+  "subject": "עדכון ממערכת התלונות",
+  "html": "<div dir='rtl'><h2>שלום</h2><p>התלונה שלך <b>בטיפול</b>.</p></div>"
+}
